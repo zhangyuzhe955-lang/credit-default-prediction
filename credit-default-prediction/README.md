@@ -58,3 +58,20 @@ The original environment was Python 3.12.10, NumPy 2.5.4, pandas 3.0.6 and sciki
 Python · pandas · NumPy · scikit-learn · Matplotlib · Seaborn
 
 AI assistance was used to help understand requirements, explain methods, and draft or debug code and documentation. The project author ran and checked the submitted work and remains responsible for its interpretation.
+
+## Which samples show the largest model difference?
+
+
+Run `python subgroup_analysis.py development.csv` to reproduce this comparison. Each client receives one held-out prediction from each model on identical stratified eight-fold splits (seed 42). Both use fold-fitted median imputation, a missing category, one-hot encoding and a fixed probability threshold of 0.50. The tree uses depth 5 and a minimum leaf size of 20. The forest uses the 300-tree configuration above. F1 is calculated for default on pooled out-of-fold predictions. The earlier 0.513 result uses a tuned threshold and averages scores across folds.
+
+| March repayment status | Clients | Defaults | Tree F1 | Forest F1 | Forest minus tree |
+|---|---:|---:|---:|---:|---:|
+| Overall | 24,000 | 5,309 | 0.3817 | 0.3990 | +0.0174 |
+| Missing | 9,600 | 2,144 | 0.3150 | 0.3141 | -0.0009 |
+| No balance | 1,359 | 175 | 0.0000 | 0.0114 | +0.0114 |
+| Paid on time | 2,746 | 435 | 0.0349 | 0.0313 | -0.0036 |
+| Payment delayed (1–8 months) | 3,293 | 1,659 | 0.6259 | 0.6571 | +0.0312 |
+| Revolving credit | 7,002 | 896 | 0.0396 | 0.0089 | -0.0308 |
+
+The largest observed absolute F1 gap was among clients with a March payment delay: the forest led by 0.0312. Delay durations were pooled before comparing scores because several long-delay categories had fewer than 20 clients. The revolving-credit group had a nearly equal gap in the opposite direction. Both models detected defaults poorly there at the fixed threshold. The ranking describes these development predictions; sampling uncertainty was not estimated. Differences use unrounded scores.
+
